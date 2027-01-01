@@ -1,0 +1,8 @@
+#tmdbTools{padding:11px 14px}
+#tmdbTools .tmdbLine{flex-wrap:nowrap;gap:12px}
+.desktopBadge{background:#90e5da;color:#102426;letter-spacing:.08em;font:700 12px/1.5 Consolas,monospace;padding:3px 9px;border-radius:6px}
+#tmdbStatus{margin:0;flex:1;font-size:13px;color:#d0e3e4}
+#autoToggle{margin-left:auto;color:#90e5da}
+#autoProgress{display:block;width:100%;height:4px;margin:9px 0 0;accent-color:#90e5da;border:0;border-radius:5px}
+#autoProgress::-webkit-progress-bar{background:#355051;border-radius:5px}
+#autoProgress::-webkit-progress-value{background:#90e5da;border-radius:5px;transition:width .2s}
