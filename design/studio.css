@@ -36,6 +36,8 @@ section,details,.credit{border-top:1px solid var(--line);padding:17px 0}
 .label{color:var(--muted)}
 #filmName{line-height:1.25;font-size:17px;font-weight:600;overflow-wrap:anywhere;margin:5px 0}
 #artState,small{font-size:12px}
+.logoRow{line-height:1.4}
+#changeLogo{flex-shrink:0}
 #consent{background:#2c2725;padding:12px;border:1px solid #56382a;border-radius:8px;margin-top:10px}
 #consent p{margin:0 0 10px;color:#f6daca;font-size:13px}
 #consent button{width:100%;padding:7px}

@@ -17,6 +17,8 @@ Turn full-page movie ticket scans into cropped PNGs. Ticket Cut straightens the 
 
 Paste a ticket image with **Ctrl+V** or **⌘V**, drop images onto the editor, or choose **Add tickets**. Poster Studio uses Ticket Cut’s cropper and local text reader on full pages and cropped tickets. A clear movie match fills in the title and artwork. Use **Review scan** to compare the original and crop, check the printed details or read the image again. If a title is ambiguous, **Change film** lets you choose the release and match other scans with the same printed title and year. Screen and seat details stay off the design.
 
+Poster Studio automatically picks a TMDB movie logo for each matched film, preferring English when available. Choose **Change logo** beside the film title, preview another option and select **Use logo**. Choose **Auto logo** to return to the automatic pick. **Text** and **Hidden** title styles stay as you set them. Manual choices carry over to saved galleries and exports.
+
 You can also check tickets in the scanner and click **Poster Studio ↗** to send those crops to a new tab. With nothing checked, it takes the whole batch. Use **Add tickets** to reopen a saved poster gallery. Your first import replaces the sample card.
 
 1. Open **Artwork Browser** to choose a poster, logo or backdrop. Select an image to preview it with your ticket. **View image** shows the artwork by itself. Confirm with **Use poster**, **Use logo** or **Use backdrop**. You can apply the choice to every ticket with the same movie ID. Choosing a backdrop switches to Cinema. Each artwork type keeps its own selection.
@@ -27,7 +29,7 @@ You can also check tickets in the scanner and click **Poster Studio ↗** to sen
 
 Poster Studio works online without a personal API key. Filter by source or language, or sort by the resolution of the images the editor receives. The browser checks availability and filters out visually similar copies. Choices vary by movie.
 
-- **TMDB** supplies posters, logos and backdrops through the live gallery. A daily index adds current and earlier poster and backdrop paths. **Use online logos** enables MetaHub logos and backgrounds for the batch. Missing logos fall back to the title.
+- **TMDB** supplies posters, logos and backdrops through the live gallery. A daily index adds current and earlier poster and backdrop paths. **Enable MetaHub** adds optional logos and backgrounds for the batch. Missing logos fall back to the title.
 - **Search Wikimedia** checks Wikidata for matching film IDs, follows links to English and Thai Wikipedia, and looks for additional files on Wikimedia Commons. Check the thumbnails before applying a title search result. Under Posters, **Find more editions** checks up to twelve additional Wikipedia editions for a linked movie. Language tags refer to the article. Use the file links to review credits and usage terms.
 - **More sources & imports** links to Fanart.tv, The Poster Database, MediUX, MoviePosterDB and TheTVDB. Bring artwork from these sites into the active tab by pasting or dropping images or choosing **Add images**. You can also paste several TMDB image addresses at once. Files can be PNG, JPEG or WebP, up to 12 MB each.
 

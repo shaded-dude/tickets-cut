@@ -67,7 +67,7 @@ for(const k of Object.keys(Art.defaults)){
   const c=card();saveEdit(c,k);const old=Art.sources(active(c),c.style);
   c.style[k]=input.type==='checkbox'?input.checked:input.type==='range'?Number(input.value):input.value;
   updateValue(input,c.style[k]);fields();
-  if(JSON.stringify(old)!==JSON.stringify(Art.sources(active(c),c.style)))refresh();else draw();
+  if(k==='mode'||JSON.stringify(old)!==JSON.stringify(Art.sources(active(c),c.style)))refresh();else draw();
  };
 }
 for(const [id,field] of [['title','title'],['day','date'],['caption','caption']]){
@@ -164,20 +164,42 @@ function draw(){
   else if(media.poster)notes.push(media.backup?'Original poster · choice unavailable':(c.art.poster?.source||'TMDB')+' poster');
   else notes.push('Choose a film for artwork');
   if(c.style.mode==='logo'||c.style.mode==='white'){
-   notes.push(media.logo?'Movie logo · '+(c.art.logo?.source||'MetaHub'):known(c)&&!active(c).imdb?'Logos off':'No logo · using text');
+   notes.push(findingLogo?'Finding logo…':media.logo?(c.art.logo?.source||'MetaHub')+' logo':'No logo · using text');
   }
   if(c.art.backdrop&&!media.scene&&c.style.layout==='cinema'&&!c.preferPoster)notes.push('Backdrop unavailable');
   $('artState').textContent=notes.join(' · ');
  });
 }
+let findingLogo=false;
 async function refresh(){
  const id=++paintID,c=card();drag=null;media=null;boxes={};cancelAnimationFrame(frame);
  $('loading').textContent='Loading artwork…';$('loading').hidden=false;
  $('download').disabled=true;fit();preview.style.opacity='.4';
+ const pending=wantsLogo(c)?ensureLogo(c):null;
+ findingLogo=!!pending;
  const result=await Art.load(active(c),c.style);
  if(id!==paintID)return;
  media=result;preview.style.opacity='1';$('loading').hidden=true;
  $('download').disabled=false;draw();
+ if(!pending)return;
+ await pending;
+ if(id!==paintID||c!==card())return;
+ if(c.art.logo){
+  const logo=await Art.image(Art.artURL(c,'logo',c.art.logo));
+  if(id!==paintID||c!==card())return;
+  media.logo=logo;
+  if(artDialog.open){
+   const group=catalog.logo;
+   mergeGallery(catalog,'logo',[c.art.logo]);
+   for(const row of group.rows){
+    const current=row.a.source==='TMDB'&&row.a.path===c.art.logo.path;
+    if(row.current!==current){row.current=current;row.button=null}
+   }
+   artUpdate('logo');
+   if(kind!=='logo')selectArt(selection);
+  }
+ }
+ findingLogo=false;draw();
 }
 function point(e){
  const b=preview.getBoundingClientRect();return [(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height];
@@ -323,11 +345,18 @@ $('import').onclick=()=>$('files').click();
 $('import').title='Scan ticket images or open a saved Ticket Cut poster gallery';
 $('files').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';importFiles(files)};
 window.addEventListener('dragover',e=>e.preventDefault());
-function exportGallery(){
- const data=items.map(c=>({...state(c),ticket:c.ticket,imdb:active(c).imdb,name:c.name}));
- const payload=JSON.stringify(data).replaceAll('<','\\u003c');
- save(new Blob([GALLERY_HEAD,payload,GALLERY_FOOT],{type:'text/html;charset=utf-8'}),'My poster gallery.html');
- notice('Gallery saved. Reopen it with Add tickets to edit these designs.');
+async function exportGallery(){
+ lock(true);
+ try{
+  for(const [i,c] of items.entries())if(wantsLogo(c)){
+   notice('Finding logos · '+(i+1)+' of '+items.length,true);
+   await ensureLogo(c);
+  }
+  const data=items.map(c=>({...state(c),ticket:c.ticket,imdb:active(c).imdb,name:c.name}));
+  const payload=JSON.stringify(data).replaceAll('<','\\u003c');
+  save(new Blob([GALLERY_HEAD,payload,GALLERY_FOOT],{type:'text/html;charset=utf-8'}),'My poster gallery.html');
+  notice('Gallery saved. Reopen it with Add tickets to edit these designs.');
+ }finally{lock(false)}
 }
 $('gallery').onclick=exportGallery;
 async function exportPNG(all){
@@ -336,7 +365,8 @@ async function exportPNG(all){
  try{
   for(const [i,c] of batch.entries()){
    notice('Rendering card '+(i+1)+' of '+batch.length+'…',true);
-   const images=c===card()&&media?media:await Art.load(active(c),c.style);
+   await ensureLogo(c);
+   const images=await Art.load(active(c),c.style);
    if(!images.ticket)throw Error('A scan could not be loaded. Reimport the image.');
    Art.render(output,c,images,2400);
    const filename=(all?String(i+1).padStart(3,'0')+' - ':'')+fileName(c)+'.png';

@@ -1,5 +1,5 @@
 // Each artwork tab loads a film's language groups through the hosted lookup.
-// No ticket data or display titles are sent. Keep one pending request per editor.
+// No ticket data or display titles are sent. Gallery groups load one at a time.
 const autoGallery=(()=>{
  // GitHub Pages hosts only static files. Vercel serves its own same-origin API.
  const pages='https://shaded-dude.github.io';
@@ -8,7 +8,7 @@ const autoGallery=(()=>{
  const sessions=new Map();
  let active=null,running=false,preferred='',nextRequest=0;
  const nouns={poster:'posters',logo:'logos',backdrop:'backdrops'};
- async function page({filmId,k},lang){
+ async function requestPage({filmId,k},lang){
   if(!onlineEnabled())return {error:'offline'};
   const group=lang||'default';
   const url=location.origin===pages||location.origin===service
@@ -19,6 +19,33 @@ const autoGallery=(()=>{
   const data=await r.json();
   if(data.id!==filmId||data.kind!==k||!Array.isArray(data.rows)&&!data.error)throw Error('Unmatched artwork');
   return data;
+ }
+ // The automatic pick and the Logos tab share the initial gallery response.
+ const logoPages=new Map();
+ function page(j,lang){
+  if(j.k!=='logo'||(lang&&lang!=='en'))return requestPage(j,lang);
+  const key=j.filmId+'/'+lang;
+  if(!logoPages.has(key)){
+   if(logoPages.size>=60)logoPages.delete(logoPages.keys().next().value);
+   const task=requestPage(j,lang).catch(()=>({error:'offline'}));
+   logoPages.set(key,task);
+   task.then(data=>{if(data.error&&logoPages.get(key)===task)logoPages.delete(key)});
+  }
+  return logoPages.get(key);
+ }
+ async function logoOptions(filmId){
+  const j={filmId,k:'logo'};
+  const first=await page(j,'');
+  if(first.error)return [];
+  const rows=first.rows.slice();
+  const languages=first.languages||{};
+  const lang=languages.en?'en':Object.keys(languages).find(code=>languages[code]>0);
+  if(!first.complete&&lang&&lang!==first.active&&(lang==='en'||!rows.length)){
+   const more=await page(j,lang);
+   if(more.rows)rows.unshift(...more.rows);
+  }
+  return rows.map(entry=>tmdbChoice({...entry,url:'https://image.tmdb.org/t/p/original'+entry.path}))
+   .filter(Boolean).sort((a,b)=>Number(b.lang==='en')-Number(a.lang==='en'));
  }
  const available=j=>artDialog.open&&card()===j.c&&j.c.filmId===j.filmId&&catalog===j.book&&kind===j.k&&active===j;
  function show(j){
@@ -125,12 +152,59 @@ const autoGallery=(()=>{
   if(!active)return;
   const s=active.state;
   if(s.error){s.error='';s.paused=false}
-  else if(!s.queue.length){sessions.delete(active.key);display();return}
+  else if(!s.queue.length){
+   if(active.k==='logo'){
+    for(const lang of ['','en'])logoPages.delete(active.filmId+'/'+lang);
+    logoPicks.delete(active.filmId);
+   }
+   sessions.delete(active.key);display();return
+  }
   else s.paused=!s.paused;
   show(active);pump();
  };
  artDialog.addEventListener('close',()=>{active=null});
- return {display,prefer:code=>{preferred=code}};
+ return {display,logoOptions,prefer:code=>{preferred=code}};
 })();
 function resetTMDB(lang){autoGallery.prefer(lang)}
 function updateTMDB(){autoGallery.display()}
+
+// Use TMDB's ordering, skipping missing images and dark-on-dark wordmarks
+// where a more legible choice is available. Never change the user's title style.
+const logoPicks=new Map();
+function wantsLogo(c){
+ return !!c.filmId&&!c.art.logo&&(c.style.mode==='logo'||c.style.mode==='white');
+}
+async function pickLogo(filmId){
+ const options=await autoGallery.logoOptions(filmId);
+ let alternative=null;
+ for(const a of options.slice(0,3)){
+  const image=await Art.image(Art.artURL({},'logo',a));
+  if(!image)continue;
+  const rgba=samplePixels(image);
+  let weight=0,light=0;
+  for(let i=0;i<rgba.length;i+=4){
+   weight+=rgba[i+3];
+   light+=rgba[i+3]*(.213*rgba[i]+.715*rgba[i+1]+.072*rgba[i+2]);
+  }
+  if(!weight)continue;
+  if(light/weight>78)return a;
+  alternative??=a;
+ }
+ return alternative;
+}
+async function ensureLogo(c){
+ if(!wantsLogo(c)||!onlineEnabled())return false;
+ const id=c.filmId;
+ let entry=logoPicks.get(id);
+ if(!entry||entry.expires<Date.now()){
+  if(logoPicks.size>=100)logoPicks.delete(logoPicks.keys().next().value);
+  entry={task:pickLogo(id).catch(()=>null),expires:Infinity};
+  logoPicks.set(id,entry);
+  entry.task.then(a=>{if(!a)entry.expires=Date.now()+60000});
+ }
+ const a=await entry.task;
+ // A film change, text edit or manual pick may have happened during the lookup.
+ if(!a||c.filmId!==id||!wantsLogo(c))return false;
+ c.art.logo=a;
+ return true;
+}

@@ -206,8 +206,8 @@ function artTab(k){
  $('artSource').value=$('artLanguage').value='';
  $('posterResult').textContent='';$('posterURL').value='';
  $('useArt').textContent='Use '+k;
- $('automaticArt').textContent='Reset '+k;
- $('automaticArt').hidden=!card().art[k]&&!(k==='poster'&&card().poster!==card().cover);
+ $('automaticArt').textContent=k==='logo'?'Auto logo':'Reset '+k;
+ $('automaticArt').hidden=k==='logo'?(!card().filmId&&!card().art.logo):!card().art[k]&&!(k==='poster'&&card().poster!==card().cover);
  updateTMDB();
  $('metaOffer').hidden=!!active(card()).imdb||!known(card())||k==='poster';
  document.querySelector('.artCatalog').scrollTop=0;
@@ -240,12 +240,16 @@ function openArtwork(tab='poster',lang=''){
  }
 }
 $('moreArt').onclick=()=>openArtwork();
+$('changeLogo').onclick=()=>openArtwork('logo');
 $('closePosters').onclick=()=>artDialog.close();
 artDialog.onclose=()=>{previewID++;selection=null};
 for(const b of document.querySelectorAll('button[data-kind]'))b.onclick=()=>artTab(b.dataset.kind);
 for(const name of ['artSource','artLanguage','artSort'])$(name).onchange=paintGrid;
 $('useArt').onclick=()=>{if(selection)applyArtwork(kind,selection.a,$('artBatchCheck').checked)};
-$('automaticArt').onclick=()=>applyArtwork(kind,null,$('artBatchCheck').checked);
+$('automaticArt').onclick=()=>{
+ if(kind==='logo'&&!card().art.logo)logoPicks.delete(card().filmId);
+ applyArtwork(kind,null,$('artBatchCheck').checked);
+};
 $('artMeta').onclick=()=>{
  allowMeta=true;$('metaOffer').hidden=true;$('consent').hidden=true;$('artwork').checked=true;
  for(const k of ['logo','backdrop'])gather(catalog,k,[{source:'MetaHub'}]);

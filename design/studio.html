@@ -27,7 +27,10 @@
  <section id="movie">
   <div class="row"><span class="label">Movie</span><button class="sub" id="search">Change film</button></div>
   <div id="filmName"></div>
-  <div id="artState" role="status"></div>
+  <div class="row logoRow">
+   <span id="artState" role="status"></span>
+   <button id="changeLogo" class="sub" aria-haspopup="dialog">Change logo</button>
+  </div>
   <div id="scanInfo" hidden>
    <div class="row"><span id="cropState"></span><button id="review" class="sub">Review scan</button></div>
    <button id="unmatched" hidden>Choose a matching film</button>
@@ -38,8 +41,8 @@
    <div id="posterHint" role="status"></div>
   </div>
   <div id="consent" hidden>
-   <p>Enable MetaHub for extra logos and backdrops. It receives IMDb film IDs for this batch. Your tickets stay here.</p>
-   <button id="enable">Use online logos</button>
+   <p>MetaHub can add more logos and backdrops using this batch’s IMDb IDs.</p>
+   <button id="enable">Enable MetaHub</button>
   </div>
  </section>
  <section>
@@ -68,7 +71,7 @@
    <div id="artControls"></div>
    <button id="center">Reset positions</button>
    <label class="check"><input type="checkbox" id="artwork"> Use MetaHub logos &amp; backdrops</label>
-   <small>Opening Artwork Browser requests all available TMDB languages for the matched film. Only its movie ID, artwork type and language are shared. MetaHub receives public IMDb movie IDs when artwork is enabled.</small>
+   <small>Movie logos come from TMDB automatically. The Artwork Browser loads other languages. The lookup receives only the movie ID, artwork type and language. MetaHub receives IMDb IDs when enabled.</small>
   </div>
  </details>
  <div class="credit"><img src="TMDB_LOGO_SRC" alt="TMDB"><small>This product uses the TMDB API but is not endorsed or certified by TMDB. Logos and backdrops from MetaHub. Additional paths from <a href="https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies" target="_blank" rel="noopener">Asaniczka’s TMDB dataset</a> under <a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener">ODC-By</a>.</small></div>
