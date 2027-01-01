@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; img-src data: blob: https://image.tmdb.org/t/p/ https://images.metahub.space/ https://upload.wikimedia.org/wikipedia/; connect-src https://commons.wikimedia.org/w/api.php https://www.wikidata.org/w/api.php https://*.wikipedia.org/w/api.php https://shaded-dude.github.io/ticket-cut/lookup/v1/; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; img-src data: blob: https://image.tmdb.org/t/p/ https://images.metahub.space/ https://upload.wikimedia.org/wikipedia/; connect-src 'self' https://ticket-cut-gallery.bangpun2010.chatgpt.site/v1/ https://commons.wikimedia.org/w/api.php https://www.wikidata.org/w/api.php https://*.wikipedia.org/w/api.php https://shaded-dude.github.io/ticket-cut/lookup/v1/; form-action 'none'; base-uri 'none'">
 <title>Poster Studio · Ticket Cut</title>
 <style>STUDIO_CSS</style></head>
 <body>
@@ -68,7 +68,7 @@
    <div id="artControls"></div>
    <button id="center">Reset positions</button>
    <label class="check"><input type="checkbox" id="artwork"> Use MetaHub logos &amp; backdrops</label>
-   <small>TMDB supplies posters and backdrops. MetaHub receives public IMDb movie IDs when artwork is enabled.</small>
+   <small>Opening Artwork Browser requests all available TMDB languages for the matched film. Only its movie ID, artwork type and language are shared. MetaHub receives public IMDb movie IDs when artwork is enabled.</small>
   </div>
  </details>
  <div class="credit"><img src="TMDB_LOGO_SRC" alt="TMDB"><small>This product uses the TMDB API but is not endorsed or certified by TMDB. Logos and backdrops from MetaHub. Additional paths from <a href="https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies" target="_blank" rel="noopener">Asaniczka’s TMDB dataset</a> under <a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener">ODC-By</a>.</small></div>
@@ -116,21 +116,13 @@
  </div>
  <div class="artBody">
   <div class="artCatalog">
-   <div id="tmdbTools">
+   <div id="tmdbTools" hidden>
     <div class="tmdbLine">
-     <a id="tmdbSearch" target="_blank" rel="noopener noreferrer">Search TMDB ↗</a>
-     <select id="tmdbLang" aria-label="TMDB gallery language">
-      <option value="">Site default</option><option value="en">English</option><option value="th">Thai</option>
-      <option value="xx">No language</option>
-     </select>
-     <button class="sub" id="tmdbHelp" aria-controls="tmdbGuide" aria-expanded="false">How to import</button>
+     <strong class="tmdbBadge">TMDB</strong>
+     <span id="tmdbStatus" role="status"></span>
+     <button class="sub" id="autoToggle" type="button">Pause</button>
     </div>
-    <div id="tmdbGuide" hidden>
-     <p>Open the gallery, press <b>Ctrl+A</b> then <b>Ctrl+C</b>, and paste here with <b>Ctrl+V</b>. On Mac use ⌘. You can also drag one image here.</p>
-     <p id="tmdbInstall">For automatic import in Chrome or Edge, <a id="tmdbZip" href="https://shaded-dude.github.io/ticket-cut/tmdb-helper.zip" download>download the optional helper</a>. Unzip it, open Extensions, enable Developer mode and choose Load unpacked. Select the extracted folder and refresh the online studio.</p>
-    </div>
-    <div role="status" id="tmdbStatus"></div>
-    <a id="desktopDownload" href="https://shaded-dude.github.io/ticket-cut/Poster-Studio-Windows.zip" download>Get automatic galleries for Windows ↓</a>
+    <progress id="autoProgress" aria-label="Artwork loaded" hidden></progress>
    </div>
    <div class="artFilters">
     <select id="artSource" aria-label="Artwork source"></select>

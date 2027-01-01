@@ -1,7 +1,14 @@
-# Publish only the static site and its documentation.
+# Keep the public repository limited to site sources and deployment files.
 /*
 !/.gitignore
 !/.nojekyll
+!/vercel.json
+!/api/
+/api/*
+!/api/gallery.mjs
+!/tests/
+/tests/*
+!/tests/gallery.test.mjs
 !/index.html
 !/README.md
 !/build_index.py
@@ -17,18 +24,7 @@
 !/design/scans.js
 !/design/posters.js
 !/design/tmdb.js
-!/design/helper/
-/design/helper/*
-!/design/helper/manifest.json
-!/design/helper/studio.js
-!/design/helper/gallery.js
-!/design/helper/worker.js
-!/design/desktop/
-/design/desktop/*
-!/design/desktop/build.py
-!/design/desktop/Studio.cs
-!/design/desktop/automatic.js
-!/design/desktop/automatic.css
+!/design/automatic.js
 !/.github/
 /.github/*
 !/.github/workflows/

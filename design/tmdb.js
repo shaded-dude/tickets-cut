@@ -23,42 +23,7 @@ async function movieById(id){
   return {records:[{id,title,year,original,poster:posterPath(path),imdb:known({imdb:external})?external:''}]};
  }catch{return {records:[],note:'Could not check the TMDB link. Retry or search by title.'}}
 }
-const tmdbLanguage=$('tmdbLang'),tmdbLink=$('tmdbSearch');
-const tmdbReady=()=>document.documentElement.dataset.ticketCutHelper==='1';
-const tmdbStudio=()=>location.origin==='https://shaded-dude.github.io'&&location.pathname==='/ticket-cut/studio.html';
-const langNames=new Intl.DisplayNames(['en'],{type:'language'});
-function addTMDBLanguage(code){
- if(!/^[a-z]{2}$/.test(code)||Array.from(tmdbLanguage.options).some(x=>x.value===code))return;
- tmdbLanguage.add(new Option(langNames.of(code),code));
-}
-const moreLanguages=['ar','cs','da','de','el','es','fa','fi','fr','he','hi','hu','id','it','ja','ko','ms','nl','no','pl','pt','ro','ru','sv','tr','uk','vi','zh'];
-moreLanguages.sort((a,b)=>langNames.of(a).localeCompare(langNames.of(b))).forEach(addTMDBLanguage);
-function resetTMDB(lang){
- addTMDBLanguage(lang);tmdbLanguage.value=lang;
- $('tmdbGuide').hidden=true;$('tmdbHelp').setAttribute('aria-expanded','false');
-}
-function updateTMDB(){
- const c=card(),lang=tmdbLanguage.value;
- $('tmdbTools').hidden=!c.filmId;
- if(!c.filmId)return;
- const slug=(c.filmName||'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'')
-  .replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
- const movie=c.filmId+(slug?'-'+slug:'');
- tmdbLink.href='https://www.themoviedb.org/movie/'+movie+'/images/'+kind+'s'+(lang?'?image_language='+lang:'');
- tmdbLink.title='Search TMDB '+kind+'s for '+(c.filmName||c.title);
- $('tmdbInstall').hidden=tmdbReady()||!tmdbStudio();
- $('tmdbStatus').textContent=tmdbReady()?'Automatic import enabled. TMDB opens in a new tab.':'Open the full '+kind+' gallery, then paste one image or the whole page here.';
-}
-tmdbLanguage.onchange=updateTMDB;
 $('tmdbChange').onclick=()=>$('search').click();
-$('tmdbHelp').onclick=()=>{
- const guide=$('tmdbGuide');guide.hidden=!guide.hidden;
- $('tmdbHelp').setAttribute('aria-expanded',String(!guide.hidden));
-};
-tmdbLink.onclick=()=>{
- $('tmdbStatus').textContent=tmdbReady()?'Waiting for the TMDB gallery… If it does not return, copy the page and paste here.':
- 'On TMDB, use Ctrl+A and Ctrl+C. Return here and press Ctrl+V to import the gallery.';
-};
 function requestMovie(url){
  const input=$('query');$('search').click();input.value=url;searchNow();input.focus();
 }
@@ -67,9 +32,7 @@ function readTMDBPaste(data){
  const link=tmdbMovieLink(text);
  if(link){
   if(card().filmId!==link.id){requestMovie(text);return true}
-  addTMDBLanguage(link.lang);tmdbLanguage.value=link.lang;
-  artTab(link.kind||kind);
-  $('tmdbStatus').textContent='Movie matched. Choose Search TMDB to open this gallery.';
+  resetTMDB(link.lang);artTab(link.kind||kind);
   return true;
  }
  if(!html)return false;
@@ -98,7 +61,7 @@ function tmdbChoice(r){
  const path=pastedPaths(r.url)[0];if(!path)return null;
  const lang=String(r.lang||'').toLowerCase().split(/[-_]/)[0];
  const dimension=v=>Number.isInteger(+v)&&+v>0&&+v<=30000?+v:0;
- return {source:'TMDB',path,lang:/^[a-z]{2}$/.test(lang)?lang:'',w:dimension(r.width),h:dimension(r.height)};
+ return {source:'TMDB',path,lang:/^[a-z]{2,3}$/.test(lang)?lang:'',w:dimension(r.width),h:dimension(r.height)};
 }
 function mergeGallery(book,k,options){
  const group=book[k],rows=group.rows,existing=new Map(rows.filter(x=>x.a.source==='TMDB').map(x=>[x.a.path,x]));
@@ -139,23 +102,9 @@ function importTMDBRows(raw){
  paintGrid();
  const first=group.rows.find(r=>r.a.source==='TMDB'&&items.has(r.a.path));
  if(first)selectArt(first);
- $('posterURL').value='';$('posterResult').textContent='';
- $('tmdbStatus').textContent=items.size+' TMDB '+k+(items.size===1?'':'s')+' found · '+(group.rows.length-size)+' new. Select an image to preview it.';
- if(langs.size===1&&[...langs][0]){
-  const code=[...langs][0];addTMDBLanguage(code);tmdbLanguage.value=code;
-  const url=new URL(tmdbLink.href);url.searchParams.set('image_language',code);tmdbLink.href=url.href;
- }
+ $('posterURL').value='';
+ $('posterResult').textContent=items.size+' TMDB '+k+(items.size===1?'':'s')+' found · '+(group.rows.length-size)+' new. Select an image to preview it.';
+
  document.querySelector('.artCatalog').scrollTop=0;
  document.querySelector('.artBody').scrollTop=0;
 }
-document.addEventListener('ticket-cut-helper-ready',()=>{if(artDialog.open)updateTMDB()});
-document.addEventListener('ticket-cut-gallery',e=>{
- if(!artDialog.open||!tmdbReady()||finder.open)return;
- const results=e.detail;
- if(results?.filmId!==card().filmId||results.kind!==kind||!Array.isArray(results.rows))return;
- if(!results.rows.length){
-  $('tmdbStatus').textContent='No images loaded. Check the TMDB tab for browser verification or try another language. You can copy the page and paste it here.';
-  return;
- }
- importTMDBRows(results.rows);
-});

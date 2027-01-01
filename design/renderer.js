@@ -75,7 +75,7 @@ const Art=(()=>{
  }
  function artURL(c,kind,a){
   if(a?.source==='TMDB'&&validPath(a.path)){
-   const size=kind==='logo'?'original':kind==='backdrop'?'w1280':'w780';
+   const size=kind==='logo'?(a.w*a.h>12000000?'w500':'original'):kind==='backdrop'?'w1280':'w780';
    return 'https://image.tmdb.org/t/p/'+size+a.path;
   }
   if(a?.source==='MetaHub'&&/^tt[0-9]{7,10}$/.test(c.imdb)&&kind!=='poster'){

@@ -217,26 +217,14 @@ body:has(#posterDialog[open]){overflow:hidden}
 }
 @media(max-width:395px){.artFooter button{padding:8px;font-size:12px}}
 @media(max-width:340px){.artFooter button{padding:7px 4px}.artTabs button{font-size:12px}}
-/* TMDB's public gallery opens only on request. */
 .movieLine,.tmdbLine{display:flex;align-items:center;gap:12px}
 .movieLine{flex-wrap:wrap;gap:4px 12px}
-#tmdbChange{padding:4px 0 0;font-size:12px}
-#tmdbTools{margin-top:14px;padding:12px 14px;background:#192429;border:1px solid #284249;border-radius:10px}
-.tmdbLine{gap:10px;flex-wrap:wrap}
-#tmdbSearch{background:#90e5da;color:#102426;font-size:13px;font-weight:700;display:inline-flex;align-items:center;padding:8px 12px;border-radius:7px}
-#tmdbSearch:hover{background:#b1f4ee}
-#tmdbLang{padding:7px 9px;font-size:13px;background:#1e3036;max-width:160px}
-#tmdbHelp{margin-left:auto;color:#88dfd3}
-#tmdbStatus,#tmdbGuide{font-size:12px;line-height:1.45;color:#c6cfce;margin-top:9px;overflow-wrap:anywhere}
-#tmdbGuide p{margin:8px 0}
-#tmdbGuide a{color:#92eadb;text-decoration:underline}
-#desktopDownload{display:inline-block;font-size:12px;margin-top:6px;font-weight:600;color:#92eadb}
-#desktopDownload:hover{text-decoration:underline}
-#tmdbGuide{border-bottom:1px solid #32474b}
-@media(max-width:760px){
- #tmdbTools{padding:10px;margin-top:10px}
- .tmdbLine{gap:6px;justify-content:space-between}
- #tmdbLang{flex:1;min-width:85px;padding:7px 1px}
- #tmdbSearch{padding:8px}
- #tmdbHelp{font-size:12px;margin-left:0;padding:2px 0}
-}
+#tmdbChange{padding:4px 0 0;font-size:14px}
+#tmdbTools{margin-top:14px;padding:11px 14px;background:#192429;border:1px solid #284249;border-radius:10px}
+.tmdbBadge{background:#90e5da;color:#102426;letter-spacing:.08em;font:700 12px/1.5 Consolas,monospace;padding:3px 9px;border-radius:6px}
+#tmdbStatus{margin:0;flex:1;font-size:14px;color:#d0e3e4;overflow-wrap:anywhere}
+#autoToggle{margin-left:auto;color:#90e5da;font-size:14px}
+#autoProgress{display:block;width:100%;height:4px;margin:9px 0 0;accent-color:#90e5da;border:0;border-radius:5px}
+#autoProgress::-webkit-progress-bar{background:#355051;border-radius:5px}
+#autoProgress::-webkit-progress-value{background:#90e5da;border-radius:5px;transition:width .2s}
+@media(max-width:450px){#tmdbTools{padding:9px 10px}.tmdbLine{gap:8px}#tmdbStatus{font-size:13px}}

@@ -2,7 +2,6 @@
 import json
 import re
 import sys
-import zipfile
 from pathlib import Path
 
 src = Path(__file__).resolve().parent
@@ -44,13 +43,9 @@ helpers = ''.join([
 ])
 worker = section(scanner, '<script id="ocrWorker"', '</body></html>')
 studio = read('studio.html').replace('TMDB_LOGO_SRC', logo).replace('STUDIO_CSS', read('studio.css'))
-script = '\n'.join([helpers, gallery, renderer, read('studio.js'), read('scans.js'), read('posters.js'), read('tmdb.js'), 'start();'])
+script = '\n'.join([helpers, gallery, renderer, read('studio.js'), read('scans.js'), read('posters.js'), read('tmdb.js'), read('automatic.js'), 'start();'])
 if '</script' in script.lower():
     raise ValueError('Unescaped script closing tag')
 studio = studio.replace('STUDIO_JS', script).replace('STUDIO_WORKER', worker)
 for name, page in [('index.html', scanner), ('studio.html', studio + '\n')]:
     (dest / name).write_bytes(page.encode('utf-8'))
-
-with zipfile.ZipFile(dest / 'tmdb-helper.zip', 'w') as bundle:
-    for name in ('manifest.json', 'studio.js', 'gallery.js', 'worker.js'):
-        bundle.writestr(zipfile.ZipInfo(name), read('helper/' + name).encode(), zipfile.ZIP_DEFLATED)

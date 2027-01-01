@@ -1,7 +1,7 @@
 # Ticket Cut
 
-[Open Ticket Cut](https://shaded-dude.github.io/ticket-cut/)
- · [Open Poster Studio](https://shaded-dude.github.io/ticket-cut/studio.html)
+[Open Ticket Cut](https://tickets-cut.vercel.app/)
+ · [Open Poster Studio](https://tickets-cut.vercel.app/studio.html)
 
 Turn full-page movie ticket scans into cropped PNGs. Ticket Cut straightens the ticket, preserves the white paper, and can make the area around it transparent.
 
@@ -27,30 +27,21 @@ You can also check tickets in the scanner and click **Poster Studio ↗** to sen
 
 Poster Studio works online without a personal API key. Filter by source or language, or sort by the resolution of the images the editor receives. The browser checks availability and filters out visually similar copies. Choices vary by movie.
 
-- **TMDB** supplies posters and backdrops from a daily index of current and earlier image paths. **Use online logos** enables MetaHub logos and backgrounds for the batch. Missing logos fall back to the title.
+- **TMDB** supplies posters, logos and backdrops through the live gallery. A daily index adds current and earlier poster and backdrop paths. **Use online logos** enables MetaHub logos and backgrounds for the batch. Missing logos fall back to the title.
 - **Search Wikimedia** checks Wikidata for matching film IDs, follows links to English and Thai Wikipedia, and looks for additional files on Wikimedia Commons. Check the thumbnails before applying a title search result. Under Posters, **Find more editions** checks up to twelve additional Wikipedia editions for a linked movie. Language tags refer to the article. Use the file links to review credits and usage terms.
-- **More sources & imports** links to the full TMDB gallery and external sites including Fanart.tv, The Poster Database, MediUX, MoviePosterDB and TheTVDB. Bring artwork from these sites into the active tab by pasting or dropping images or choosing **Add images**. You can also paste several TMDB image addresses at once. Files can be PNG, JPEG or WebP, up to 12 MB each.
+- **More sources & imports** links to Fanart.tv, The Poster Database, MediUX, MoviePosterDB and TheTVDB. Bring artwork from these sites into the active tab by pasting or dropping images or choosing **Add images**. You can also paste several TMDB image addresses at once. Files can be PNG, JPEG or WebP, up to 12 MB each.
 
 The scanner passes crops directly between browser tabs. TMDB receives image paths. Enabling MetaHub shares public IMDb movie IDs. A Wikimedia search sends the displayed movie query and requests related public pages and images. Ticket scans stay on your device. Saved galleries contain your scans and any selected images you uploaded. They retrieve selected online artwork when opened.
 
-### Browse the full TMDB gallery
+### Automatic TMDB galleries
 
-**Automatic galleries on Windows**. [Download the portable x64 studio](https://shaded-dude.github.io/ticket-cut/Poster-Studio-Windows.zip), extract the folder and open **Poster Studio.exe**. Keep the files together. It uses the Microsoft Edge WebView2 runtime that comes with current Windows installations. No extension, API key or clipboard step is needed.
+Open **Artwork Browser** for a matched movie. The website loads the public TMDB gallery one language group at a time. Try [Spider-Man: Brand New Day](https://tickets-cut.vercel.app/studio.html#tmdb=969681). You can also use **Change film** to search by title or TMDB movie URL. No app, extension or API key is required.
 
-Open **Artwork Browser** on a matched movie. Posters appear as the app reads each public TMDB language group in turn. Use the language filter while it loads, pause or resume, and choose a thumbnail to preview it. The Logos and Backdrops tabs can load their own galleries. Closing the browser stops further requests. Reopening it reuses the session’s results. If TMDB requests browser verification, limits access or changes the gallery, available images stay selectable and the studio reports incomplete results.
+Choose **Posters**, **Logos** or **Backdrops**. Filter by language, preview an image and choose **Use poster**, **Use logo** or **Use backdrop**. You can use the results while more load, pause and resume, or refresh a finished gallery. Closing the browser stops further requests. Reopening it reuses results for this session. If a group is unavailable, you can retry and keep using the images already found.
 
-The Windows app is for personal, non-commercial use. It contacts TMDB directly with a movie ID, an artwork type and language, and requests images for the preview. No local web server is needed. Files and ticket scans stay on your computer. The Windows version is built from [the desktop sources](design/desktop) and the same studio HTML as the website.
+The gallery lookup receives the numeric TMDB movie ID, artwork type and language. Vercel uses the site's own [gallery function](api/gallery.mjs). GitHub Pages uses a [hosted gallery lookup](https://ticket-cut-gallery.bangpun2010.chatgpt.site). Both return public image paths, sizes and language information. Neither receives ticket images or text. Images load from TMDB as you browse. Availability depends on the public gallery and TMDB access limits. Indexed images remain usable if the live lookup is unavailable.
 
-**Browser version**. GitHub Pages supports the indexed posters and the following import options.
-
-1. Choose **Artwork Browser**. **Change film** accepts a title or a TMDB movie or gallery URL. A pasted link matches by numeric movie ID. [Try the Spider-Man example](https://shaded-dude.github.io/ticket-cut/studio.html#tmdb=969681).
-2. Pick **Posters**, **Logos** or **Backdrops**, select a language and click **Search TMDB**. The official movie gallery opens in another tab. Choose **Site default** to use TMDB’s initial language.
-3. On TMDB press **Ctrl+A**, then **Ctrl+C**. Return to the Artwork Browser and press **Ctrl+V**. Use ⌘ on Mac. You can also drag a single image. Repeat for other languages. The browser keeps imported choices for the session and saves the selected artwork in your gallery.
-4. Choose a thumbnail and confirm with **Use poster**, **Use logo** or **Use backdrop**. The resolution below a thumbnail is the original size when TMDB supplies it. Poster Studio tries the original poster or backdrop up to 12 megapixels and can fall back to a smaller version.
-
-**Optional automatic import for the hosted studio**. [Download the Chrome or Edge helper](https://shaded-dude.github.io/ticket-cut/tmdb-helper.zip), unzip it and open your browser's Extensions page. Enable Developer mode and choose Load unpacked. Select the extracted folder and refresh Poster Studio. Clicking **Search TMDB** now returns artwork from the opened page automatically. The helper needs no account, API token or server. If no results return, use the copy and paste steps.
-
-The helper runs on the hosted Poster Studio and TMDB movie image pages. A click creates a one-time pairing for that film and artwork type. It passes only public image links, type, dimensions and language back to the requesting tab. There is no clipboard, cookie or storage permission. The source is in [design/helper](design/helper).
+The legacy Windows and browser extension sources are preserved under the [archive/windows-final tag](https://github.com/shaded-dude/tickets-cut/tree/archive/windows-final).
 
 ## Quick gallery from the scanner
 
@@ -74,7 +65,7 @@ Keep the original scan for reference. OCR can make mistakes, and damaged or over
 
 ## Privacy and offline use
 
-Cropping and text recognition run in your browser. Your scans stay on your device. Leave **Online title lookup** off to enter titles manually. You can also download [index.html](https://github.com/shaded-dude/ticket-cut/raw/refs/heads/main/index.html) and open it in a modern browser without a local server.
+Cropping and text recognition run in your browser. Your scans stay on your device. Leave **Online title lookup** off to enter titles manually. You can also download [index.html](https://github.com/shaded-dude/tickets-cut/raw/refs/heads/main/index.html) and open it in a modern browser without a local server.
 
 ### Search TMDB
 
@@ -84,13 +75,19 @@ The browser fetches numbered groups of titles from GitHub Pages and ranks them o
 
 ### Data updates
 
-The Pages workflow builds the index on pushes and is scheduled to refresh it daily. It joins [TMDB daily movie exports](https://developer.themoviedb.org/docs/daily-id-exports) with TMDB metadata from [alanvourch/tmdb-movies-daily-updates](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Ticket Cut selects titles, release years, poster paths and IMDb IDs, computes ranking weights and groups entries for search. Source downloads stay on the build runner. A failed refresh leaves the last successful site available. Coverage of translated and alternate titles may differ from live TMDB search.
+The [GitHub Pages workflow](https://github.com/shaded-dude/ticket-cut/actions) builds the index on pushes and is scheduled to refresh it daily. It joins [TMDB daily movie exports](https://developer.themoviedb.org/docs/daily-id-exports) with TMDB metadata from [alanvourch/tmdb-movies-daily-updates](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Ticket Cut selects titles, release years, poster paths and IMDb IDs, computes ranking weights and groups entries for search. Source downloads stay on the build runner. A failed refresh leaves the last successful site available. Coverage of translated and alternate titles may differ from live TMDB search.
 
 ### Building the pages
 
 Run `python3 design/build.py` from the repository root to assemble both HTML pages in `site/`. The scanner's bundled viewer and the designer use the same `design/renderer.js` and `design/gallery.html`. Run `python3 build_index.py` to build the lookup files in `site/lookup/v1/`, followed by `python3 design/editions.py` for the poster and backdrop indexes.
 
 Additional poster paths come from previous versions of the daily dataset and [Asaniczka’s Full TMDB Movies Dataset](https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies), available under the [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/). The index stores movie IDs and TMDB image paths. Poster images load online.
+
+### Deploying on Vercel
+
+Import the repository root in Vercel and use the **Other** preset. The included [configuration](vercel.json) runs `python3 design/build.py`, serves the two HTML files from `site/`, and runs `api/gallery.mjs` on Node.js. No install step or environment variable is required. Both sites read the daily movie index from GitHub Pages, so keep the Pages workflow in the [index repository](https://github.com/shaded-dude/ticket-cut) enabled.
+
+Run `node --test tests/gallery.test.mjs` to check the function with simulated responses. After deployment, open `/studio.html#tmdb=969681` to try the artwork browser with a sample ticket. The public gallery is fetched one language at a time. The Vercel CDN can cache successful metadata requests for two hours.
 
 ## Credits
 
